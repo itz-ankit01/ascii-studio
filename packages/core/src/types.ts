@@ -52,6 +52,8 @@ export interface GlyphSet {
   gh: number;
   /** chars.length × (gw × gh + 1) match values: the centred bitmap, then its weighted mean. */
   vectors: Float32Array;
+  /** How many times matching average brightness counts for, against matching shape. */
+  toneWeight: number;
 }
 
 export interface ConvertEnv {

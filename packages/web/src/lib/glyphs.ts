@@ -97,9 +97,9 @@ export async function ensureFont(s: Settings): Promise<boolean> {
  * are space no glyph can fill, so comparing them against the image would only reward the
  * few characters that overshoot, like $ and |.
  */
-export function glyphSetFor(s: Settings): GlyphSet {
+export function glyphSetFor(s: Settings, toneWeight?: number): GlyphSet {
   const chars = Array.from(new Set(sanitizeCharset(s.charset))).join('');
-  const key = [s.font, s.fontWeight, chars].join('|');
+  const key = [s.font, s.fontWeight, chars, toneWeight ?? ''].join('|');
   let set = glyphCache.get(key);
   if (set) return set;
 
@@ -137,7 +137,7 @@ export function glyphSetFor(s: Settings): GlyphSet {
     }
   }
 
-  set = makeGlyphSet(chars, coverage, GLYPH_W, GLYPH_H);
+  set = makeGlyphSet(chars, coverage, GLYPH_W, GLYPH_H, toneWeight);
   glyphCache.set(key, set);
   return set;
 }

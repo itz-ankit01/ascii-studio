@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { CHARSETS, convert, equalizeMap, gridSize, makeGlyphSet, parseColor, toneLut } from '../src';
+import {
+  CHARSETS,
+  cellSamples,
+  convert,
+  equalizeMap,
+  glyphBitmap,
+  gridSize,
+  makeGlyphSet,
+  parseColor,
+  rankGlyphs,
+  sampleImage,
+  toneLut,
+} from '../src';
 import { env, image, settings, text } from './helpers';
 
 const gradient = image(100, 20, (x) => Math.floor(x * 2.56));
@@ -192,6 +204,45 @@ describe('shape mode', () => {
     const grey = image(32, 8, () => 128);
     const frame = convert(grey, settings({ width: 8, mode: 'shape' }), { ...env, glyphs: thin });
     expect(text(frame)).toBe('||||||||');
+  });
+});
+
+describe('inspecting a conversion', () => {
+  const coverage = Float32Array.from([0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1]);
+  const glyphs = makeGlyphSet(' LR#', coverage, 2, 2);
+  // Cell 4 of 8 is lit on its left half only.
+  const img = image(32, 8, (x) => (Math.floor(x / 4) === 4 && x % 4 < 2 ? 255 : 0));
+  const shape = settings({ width: 8, mode: 'shape' });
+
+  it('exposes the samples under a cell', () => {
+    const grid = sampleImage(img, shape, { ...env, glyphs });
+    expect([grid.cols, grid.rows, grid.sx, grid.sy]).toEqual([8, 1, 2, 2]);
+    expect(Array.from(cellSamples(grid, 4, 0))).toEqual([1, 0, 1, 0]);
+    expect(Array.from(cellSamples(grid, 0, 0))).toEqual([0, 0, 0, 0]);
+  });
+
+  it('ranks glyphs nearest first, and its winner is the character convert picks', () => {
+    const grid = sampleImage(img, shape, { ...env, glyphs });
+    const ranked = rankGlyphs(cellSamples(grid, 4, 0), glyphs);
+    expect(ranked.map((entry) => entry.char).join('')).toBe('L #R');
+    expect(ranked[0].distance).toBe(0);
+    expect(text(convert(img, shape, { ...env, glyphs }))[4]).toBe(ranked[0].char);
+    expect(rankGlyphs(cellSamples(grid, 4, 0), glyphs, 2)).toHaveLength(2);
+  });
+
+  it('gives back each glyph bitmap on the scale it is matched at', () => {
+    // Rebuilt from 32-bit match values, so compare to three decimal places.
+    const rounded = (index: number) => Array.from(glyphBitmap(glyphs, index), (value) => Math.round(value * 1000) / 1000 + 0);
+    expect(rounded(1)).toEqual([1, 0, 1, 0]);
+    expect(rounded(3)).toEqual([1, 1, 1, 1]);
+  });
+
+  it('lets a glyph set weight tone differently, which changes what wins', () => {
+    // Mid grey against a thin stroke and a blank: by plain per-pixel distance the blank is nearer.
+    const thin = Float32Array.from([0, 0, 0, 0, 1, 0, 0, 0, 0.5, 0.5, 0.5, 0.5]);
+    const grey = [0.5, 0.5, 0.5, 0.5];
+    expect(rankGlyphs(grey, makeGlyphSet(' |#', thin, 2, 2, 1))[0].char).toBe(' ');
+    expect(rankGlyphs(grey, makeGlyphSet(' |#', thin, 2, 2, 3))[0].char).toBe('|');
   });
 });
 

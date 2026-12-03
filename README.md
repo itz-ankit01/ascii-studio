@@ -15,6 +15,9 @@ npm run dev        # http://localhost:5173
 Drop a file anywhere in the window, paste one from the clipboard, switch to the webcam,
 or click "Load the sample".
 
+The page at `/how-it-works/` explains the four conversion methods with live figures that
+run the engine in the browser, on a drawn scene or the reader's own picture.
+
 ## What it does
 
 - **Inputs**: JPG, PNG, WebP and other still images; animated GIF, WebP, APNG and AVIF;
@@ -80,7 +83,8 @@ packages/web/           React + Vite + Tailwind app
   src/lib/media.ts              format detection; image, animation and video decoding
   src/lib/limits.ts             frame-count and size caps for animations
   src/lib/export.ts             HTML, PNG and GIF export
-  src/components/               Upload, Webcam, Settings, Preview, Export
+  src/components/               Upload, Webcam, Settings, Preview, Export, TextExport
+  src/explainer/                the /how-it-works/ page and its live figures
   e2e/                          Playwright tests
 cli/ascii_studio.py     Python command line version (Pillow)
 ```

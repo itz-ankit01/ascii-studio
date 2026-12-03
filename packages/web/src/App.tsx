@@ -158,7 +158,12 @@ export function App() {
                 █
               </span>
             </h1>
-            <p className="mt-2 text-[11px] text-muted">Pictures, GIFs and your webcam, in characters.</p>
+            <p className="mt-2 text-[11px] text-muted">
+              Pictures, GIFs and your webcam, in characters.{' '}
+              <a href="/how-it-works/" className="text-soft underline underline-offset-4 hover:text-accent">
+                How it works
+              </a>
+            </p>
           </div>
         </header>
 

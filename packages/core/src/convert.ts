@@ -236,25 +236,65 @@ function mapBraille(
 }
 
 /**
- * How much matching a cell's average brightness outweighs matching its internal shape.
+ * How much matching a cell's average brightness outweighs matching its internal shape,
+ * unless a glyph set is built with its own value.
  * At 1 this is a plain per-pixel distance, under which thin-stroked glyphs lose to a blank
  * cell for every mid grey (their ink is concentrated, the grey is not) and tone collapses
  * to blank-or-heavy. Weighting the mean restores a full tonal ramp in flat areas while the
  * shape term still decides between glyphs of similar weight along edges.
  */
-const TONE_WEIGHT = 3;
+export const DEFAULT_TONE_WEIGHT = 3;
 
 /**
  * Turn `dims` coverage values into a match vector of `dims + 1`: each value minus the mean,
  * then the mean itself scaled by the tone weight. Squared distance between two such vectors
- * is the per-pixel distance with the mean term counted TONE_WEIGHT times.
+ * is the per-pixel distance with the mean term counted `weight` times.
  */
-function toMatchVector(values: ArrayLike<number>, from: number, dims: number, out: Float32Array, to: number): void {
+function toMatchVector(
+  values: ArrayLike<number>,
+  from: number,
+  dims: number,
+  weight: number,
+  out: Float32Array,
+  to: number,
+): void {
   let mean = 0;
   for (let k = 0; k < dims; k++) mean += values[from + k];
   mean /= dims;
   for (let k = 0; k < dims; k++) out[to + k] = values[from + k] - mean;
-  out[to + dims] = mean * Math.sqrt(TONE_WEIGHT * dims);
+  out[to + dims] = mean * Math.sqrt(weight * dims);
+}
+
+/**
+ * Every glyph's distance to one cell, nearest first. `samples` holds the cell's gw × gh
+ * brightness values. This is the search `shape` mode runs, exposed so it can be shown.
+ */
+export function rankGlyphs(
+  samples: ArrayLike<number>,
+  glyphs: GlyphSet,
+  count = glyphs.chars.length,
+): Array<{ char: string; index: number; distance: number }> {
+  const dims = glyphs.gw * glyphs.gh;
+  const stride = dims + 1;
+  const target = new Float32Array(stride);
+  toMatchVector(samples, 0, dims, glyphs.toneWeight, target, 0);
+  const ranked = Array.from(glyphs.chars, (char, index) => {
+    let distance = 0;
+    for (let k = 0, off = index * stride; k < stride; k++) {
+      const e = target[k] - glyphs.vectors[off + k];
+      distance += e * e;
+    }
+    return { char, index, distance };
+  });
+  return ranked.sort((a, b) => a.distance - b.distance).slice(0, count);
+}
+
+/** One glyph's gw × gh ink bitmap on the 0..1 scale it is matched at (values can pass 1). */
+export function glyphBitmap(glyphs: GlyphSet, index: number): Float32Array {
+  const dims = glyphs.gw * glyphs.gh;
+  const off = index * (dims + 1);
+  const mean = glyphs.vectors[off + dims] / Math.sqrt(glyphs.toneWeight * dims);
+  return Float32Array.from({ length: dims }, (_, k) => glyphs.vectors[off + k] + mean);
 }
 
 /** Pick, per cell, the glyph whose bitmap is closest to the cell's own pixels. */
@@ -294,7 +334,7 @@ function mapShapes(
         codes[i] = chars.charCodeAt(flatCache[slot]);
         continue;
       }
-      toMatchVector(cell, 0, dims, target, 0);
+      toMatchVector(cell, 0, dims, glyphs.toneWeight, target, 0);
       let best = 0;
       let bestDist = Infinity;
       for (let g = 0, off = 0; g < count; g++, off += stride) {
@@ -320,7 +360,13 @@ function mapShapes(
  * as the image: raw ink tops out around 40% even for the heaviest glyph, so unscaled
  * bitmaps could never match a bright cell.
  */
-export function makeGlyphSet(chars: string, coverage: Float32Array, gw: number, gh: number): GlyphSet {
+export function makeGlyphSet(
+  chars: string,
+  coverage: Float32Array,
+  gw: number,
+  gh: number,
+  toneWeight = DEFAULT_TONE_WEIGHT,
+): GlyphSet {
   const dims = gw * gh;
   const scaled = Float32Array.from(coverage);
   const peak = new Float32Array(dims);
@@ -351,17 +397,32 @@ export function makeGlyphSet(chars: string, coverage: Float32Array, gw: number, 
     for (let i = 0; i < scaled.length; i++) scaled[i] *= gain;
   }
   const vectors = new Float32Array(chars.length * (dims + 1));
-  for (let g = 0; g < chars.length; g++) toMatchVector(scaled, g * dims, dims, vectors, g * (dims + 1));
-  return { chars, gw, gh, vectors };
+  for (let g = 0; g < chars.length; g++) {
+    toMatchVector(scaled, g * dims, dims, toneWeight, vectors, g * (dims + 1));
+  }
+  return { chars, gw, gh, vectors, toneWeight };
 }
 
-/** Pixels → character grid (plus per-cell colours in colour mode). */
-export function convert(img: RasterImage, settings: Settings, env: ConvertEnv): AsciiFrame {
+/** The image reduced to the samples a conversion works from. */
+export interface SampleGrid {
+  cols: number;
+  rows: number;
+  /** Samples per cell, across and down. */
+  sx: number;
+  sy: number;
+  /** cols × sx by rows × sy samples: average colour, then brightness after the tone settings (0..1). */
+  rgb: Uint8ClampedArray;
+  v: Float32Array;
+}
+
+/**
+ * The first half of a conversion: lay the character grid over the image, average the pixels
+ * under each sample, and apply the tone settings. `convert` continues from here; it is
+ * exported so the values behind any one character can be inspected.
+ */
+export function sampleImage(img: RasterImage, settings: Settings, env: ConvertEnv): SampleGrid {
   const { cols, rows } = gridSize(img.width, img.height, settings.width, env.cellAspect);
-  const glyphs = env.glyphs && env.glyphs.chars.length > 0 ? env.glyphs : undefined;
-  const mode = settings.mode === 'shape' && !glyphs ? 'luminance' : settings.mode;
-  const charset = sanitizeCharset(settings.charset);
-  const [sx, sy] = subGrid(mode, glyphs);
+  const [sx, sy] = subGrid(effectiveMode(settings, env), env.glyphs);
   const sw = cols * sx;
   const sh = rows * sy;
 
@@ -383,6 +444,31 @@ export function convert(img: RasterImage, settings: Settings, env: ConvertEnv): 
   const remap = settings.equalize ? equalizeMap(lum) : null;
   const v = new Float32Array(sw * sh);
   for (let i = 0; i < v.length; i++) v[i] = lut[remap ? remap[lum[i]] : lum[i]];
+  return { cols, rows, sx, sy, rgb, v };
+}
+
+/** The sx × sy brightness samples under one character cell, row by row. */
+export function cellSamples(grid: SampleGrid, col: number, row: number): Float32Array {
+  const { sx, sy, cols, v } = grid;
+  const out = new Float32Array(sx * sy);
+  for (let dy = 0, k = 0; dy < sy; dy++) {
+    const base = (row * sy + dy) * cols * sx + col * sx;
+    for (let dx = 0; dx < sx; dx++, k++) out[k] = v[base + dx];
+  }
+  return out;
+}
+
+/** Shape matching needs glyph bitmaps; without them the conversion falls back to the ramp. */
+function effectiveMode(settings: Settings, env: ConvertEnv): Settings['mode'] {
+  const usable = env.glyphs !== undefined && env.glyphs.chars.length > 0;
+  return settings.mode === 'shape' && !usable ? 'luminance' : settings.mode;
+}
+
+/** Pixels → character grid (plus per-cell colours in colour mode). */
+export function convert(img: RasterImage, settings: Settings, env: ConvertEnv): AsciiFrame {
+  const mode = effectiveMode(settings, env);
+  const charset = sanitizeCharset(settings.charset);
+  const { cols, rows, sx, sy, rgb, v } = sampleImage(img, settings, env);
 
   const codes = new Uint16Array(cols * rows);
   switch (mode) {
@@ -390,7 +476,7 @@ export function convert(img: RasterImage, settings: Settings, env: ConvertEnv): 
       mapBraille(v, cols, rows, settings.dither, codes);
       break;
     case 'shape':
-      mapShapes(v, cols, rows, glyphs!, codes);
+      mapShapes(v, cols, rows, env.glyphs!, codes);
       break;
     case 'edges':
       mapRamp(cellMeans(v, cols, rows, sx, sy), cols, rows, charset, settings.dither, codes);

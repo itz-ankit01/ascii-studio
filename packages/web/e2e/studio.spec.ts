@@ -214,3 +214,30 @@ test('remembers the chosen look after a reload', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Braille', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('radio', { name: 'Braille' })).toBeChecked();
 });
+
+test('explains the four methods with live figures, linked from the tool', async ({ page }) => {
+  await page.getByRole('link', { name: 'How it works' }).click();
+  await expect(page).toHaveURL(/\/how-it-works\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Four ways to turn a picture into text');
+  await expect(page.locator('figure')).toHaveCount(5);
+  // Figure 2 found a pair that makes its point: one ramp character, two different shape characters.
+  await expect(page.locator('figure').nth(1).getByText(/^average brightness/)).toHaveCount(2);
+
+  // The figures react: moving the selected cell changes what figure 1 reports.
+  const first = page.locator('figure').first();
+  const readout = first.getByText(/of the way along 15 characters/);
+  const before = await readout.textContent();
+  const view = first.getByRole('application');
+  await view.focus();
+  for (let i = 0; i < 12; i++) await view.press('ArrowUp');
+  await expect(readout).not.toHaveText(before!);
+
+  // A reader's own picture replaces the scene, on the device.
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Use your own picture' }).click()]);
+  await chooser.setFiles(fixture('ramp.png'));
+  await expect(page.getByText('ramp.png')).toBeVisible();
+  await expect(first.getByText(/^\d+ × \d+ characters for a 200 × 100 picture\.$/)).toBeVisible();
+
+  await page.getByRole('link', { name: 'Open ASCII Studio' }).click();
+  await expect(page.getByRole('heading', { name: 'Nothing to convert yet' })).toBeVisible();
+});
