@@ -112,6 +112,16 @@ npm run test:e2e     # browser tests against the production build
 The browser tests use Playwright's Chromium (`npx playwright install chromium` once), or
 an installed Chrome with `PW_CHANNEL=chrome npm run test:e2e`.
 
+## Deploy
+
+Live at https://ascii-studio.ascii-studio-web.workers.dev, served by Cloudflare as static
+files (no server code runs). `packages/web/wrangler.jsonc` holds the settings and
+`packages/web/public/_headers` the security and caching headers.
+
+```sh
+npm run deploy     # build, then upload to Cloudflare (needs `npx wrangler login` once)
+```
+
 ## Command line
 
 ```sh

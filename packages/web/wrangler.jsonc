@@ -1,0 +1,11 @@
+// Cloudflare deployment. A static site: no Worker code runs, Cloudflare serves the
+// built files directly. Deploy with `npm run deploy` from this folder.
+{
+  "$schema": "https://unpkg.com/wrangler@4.171.0/config-schema.json",
+  "name": "ascii-studio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

@@ -12,6 +12,7 @@
     "preview": "npm run preview -w @ascii-studio/web --",
     "test": "npm run test -w @ascii-studio/core",
     "test:e2e": "npm run test:e2e -w @ascii-studio/web --",
+    "deploy": "npm run deploy -w @ascii-studio/web",
     "typecheck": "npm run typecheck --workspaces"
   },
   "devDependencies": {

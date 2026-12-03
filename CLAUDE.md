@@ -10,6 +10,8 @@ user's device. `README.md` has the features, limits and file layout.
 - `npm run typecheck`: both packages
 - `PW_CHANNEL=chrome npm run test:e2e`: browser tests against the production build, in the installed Chrome
 - `python3 cli/ascii_studio.py <image>`: command-line version (needs Pillow)
+- `npm run deploy`: build and publish to https://ascii-studio.ascii-studio-web.workers.dev.
+  The site is public: deploy only when the owner asks.
 
 ## Boundaries
 
