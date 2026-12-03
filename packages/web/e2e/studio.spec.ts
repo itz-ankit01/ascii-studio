@@ -21,6 +21,28 @@ async function save(page: Page, button: string): Promise<{ download: Download; b
   return { download, bytes: await readFile(await download.path()) };
 }
 
+/** Save through the Image dialog, after choosing the given options in it. */
+async function saveImage(page: Page, choices: string[]): Promise<{ download: Download; bytes: Buffer }> {
+  await page.getByRole('button', { name: 'Image', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Save as image' });
+  for (const choice of choices) await dialog.getByRole('radio', { name: choice, exact: true }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: /^Download/ }).click()]);
+  return { download, bytes: await readFile(await download.path()) };
+}
+
+/** Width and height an image file decodes to in the browser: proof it is a valid image. */
+function decodedSize(page: Page, bytes: Buffer, type: string): Promise<[number, number]> {
+  return page.evaluate(
+    async ({ base64, type }) => {
+      const image = new Image();
+      image.src = `data:${type};base64,${base64}`;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight] as [number, number];
+    },
+    { base64: bytes.toString('base64'), type },
+  );
+}
+
 /** Per-frame delays in ms, read by walking the GIF's block structure. */
 function gifDelays(gif: Buffer): number[] {
   const delays: number[] = [];
@@ -56,7 +78,7 @@ test.beforeEach(async ({ page }) => {
 
 test('starts empty, with exports disabled', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Nothing to convert yet' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '.png', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Image', exact: true })).toBeDisabled();
 });
 
 /** Open the text dialog and choose where the text is going. */
@@ -148,13 +170,49 @@ test('exports a PNG and a coloured HTML page', async ({ page }) => {
   await page.getByRole('button', { name: 'Load the sample', exact: true }).click();
   await expect(grid(page)).toBeVisible();
 
-  const png = await save(page, '.png');
+  const png = await saveImage(page, ['PNG', 'Screen']);
   expect(png.bytes.subarray(1, 4).toString('latin1')).toBe('PNG');
   expect(png.bytes.length).toBeGreaterThan(20_000);
+
+  // Print size sets the longer side exactly.
+  const print = await saveImage(page, ['PNG', '4,000 px']);
+  const [width, height] = await decodedSize(page, print.bytes, 'image/png');
+  expect(Math.max(width, height)).toBe(4000);
 
   const html = (await save(page, '.html')).bytes.toString('utf8');
   expect(html).toContain('<pre>');
   expect(html).toMatch(/<span style="color:#[0-9a-f]{6}">/);
+});
+
+test('saves SVG as editable text or as outlines that need no font', async ({ page }) => {
+  await page.getByRole('button', { name: 'Load the sample', exact: true }).click();
+  await expect(grid(page)).toHaveText(/^80 × 74/);
+
+  const text = await saveImage(page, ['SVG', 'Editable text']);
+  expect(text.download.suggestedFilename()).toBe('sample-scene-ascii.svg');
+  const textSvg = text.bytes.toString('utf8');
+  expect(textSvg).toContain('<text ');
+  expect(textSvg).toMatch(/<tspan x="[\d. ]+" fill="#[0-9a-f]{6}">/);
+
+  const outlines = await saveImage(page, ['SVG', 'Outlines']);
+  const outlineSvg = outlines.bytes.toString('utf8');
+  expect(outlineSvg).not.toContain('<text');
+  // A NaN anywhere in path data stops the browser drawing the rest of that path.
+  expect(outlineSvg).not.toContain('NaN');
+  expect(outlineSvg).toMatch(/<path fill="#[0-9a-f]{6}" d="M/);
+  await expect(status(page)).toHaveText(/^Saved SVG, [\d,]+ KB$/);
+
+  // Both are valid images of the same size.
+  const [a, b] = [await decodedSize(page, text.bytes, 'image/svg+xml'), await decodedSize(page, outlines.bytes, 'image/svg+xml')];
+  expect(a).toEqual(b);
+  expect(a[0]).toBeGreaterThan(400);
+
+  // A system font cannot be outlined from a web page, so the choice is withheld and explained.
+  await page.getByLabel('Font', { exact: true }).selectOption({ label: 'System mono' });
+  await page.getByRole('button', { name: 'Image', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Save as image' });
+  await expect(dialog.getByRole('radio', { name: 'Outlines' })).toBeDisabled();
+  await expect(dialog.getByTestId('image-note')).toContainText('Outlines need one of the bundled fonts');
 });
 
 test('converts every frame of a GIF and exports an animated GIF with the same timing', async ({ page }) => {
@@ -183,7 +241,7 @@ test('says which frame a still export of an animation took', async ({ page }) =>
   await open(page, 'ball.gif');
   await expect(page.getByRole('progressbar')).toHaveCount(0);
   await page.getByRole('button', { name: 'Pause' }).click();
-  await save(page, '.png');
+  await saveImage(page, ['PNG']);
   await expect(status(page)).toHaveText(/frame \d+ of 12 only\. Use \.gif for the animation$/);
 });
 

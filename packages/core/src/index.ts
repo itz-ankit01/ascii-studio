@@ -26,5 +26,6 @@ export {
   type DrawOptions,
   type HtmlStyle,
 } from './render';
+export { frameToSvg, type GlyphOutline, type SvgResult, type SvgStyle } from './svg';
 export { TEXT_TARGETS, formatForTarget, shellCommand, textTarget, type TextTarget, type TextTargetId } from './targets';
 export { DEFAULT_SETTINGS } from './defaults';

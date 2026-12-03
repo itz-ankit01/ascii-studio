@@ -1,7 +1,8 @@
-import { drawFrame, frameToHtml, type AsciiFrame, type Settings } from '@ascii-studio/core';
+import { drawFrame, frameToHtml, frameToSvg, type AsciiFrame, type Settings } from '@ascii-studio/core';
 import { notify, useStore } from '../store';
 import { engine } from './engine';
 import { drawOptions, layoutFor } from './glyphs';
+import { glyphOutliner } from './outlines';
 
 const PNG_SCALE = 2;
 const PNG_MAX_DIM = 8192;
@@ -122,18 +123,70 @@ export function saveHtml(): void {
   notify(`Saved .html${frameNote()}`);
 }
 
-export function savePng(): void {
+/** PNG sizes: twice the size set by the font settings, or a fixed length for the longer side. */
+export type PngSize = 'screen' | 4000 | 8000;
+
+/** Pixel size a PNG of the current frame would have, or null when there is nothing to export. */
+export function pngDimensions(size: PngSize): { width: number; height: number } | null {
+  const frame = engine.current();
+  if (!frame) return null;
+  const layout = layoutFor(useStore.getState().settings);
+  const logicalW = frame.cols * layout.cellW;
+  const logicalH = frame.rows * layout.cellH;
+  const scale = pngScale(size, Math.max(logicalW, logicalH));
+  return { width: Math.max(1, Math.round(logicalW * scale)), height: Math.max(1, Math.round(logicalH * scale)) };
+}
+
+function pngScale(size: PngSize, longest: number): number {
+  return size === 'screen' ? Math.min(PNG_SCALE, PNG_MAX_DIM / longest) : size / longest;
+}
+
+export function savePng(size: PngSize = 'screen'): void {
   const frame = engine.current();
   if (!frame) return;
   const settings = useStore.getState().settings;
   const layout = layoutFor(settings);
   const longest = Math.max(frame.cols * layout.cellW, frame.rows * layout.cellH);
-  const canvas = renderFrame(frame, settings, Math.min(PNG_SCALE, PNG_MAX_DIM / longest));
+  const canvas = renderFrame(frame, settings, pngScale(size, longest));
   canvas.toBlob((blob) => {
+    // Browsers refuse canvases past their size limit, Safari's being the smallest.
     if (!blob) return fail('PNG export');
     download(blob, `${baseName()}.png`);
     notify(`Saved PNG, ${canvas.width} × ${canvas.height} px${frameNote()}`);
   }, 'image/png');
+}
+
+export type SvgKind = 'text' | 'outlines';
+
+export async function saveSvg(kind: SvgKind): Promise<void> {
+  const frame = engine.current();
+  if (!frame) return;
+  const settings = useStore.getState().settings;
+  const layout = layoutFor(settings);
+  try {
+    const outline = kind === 'outlines' ? await glyphOutliner(settings) : undefined;
+    const { svg, missing } = frameToSvg(
+      frame,
+      {
+        cellW: layout.cellW,
+        cellH: layout.cellH,
+        baseline: layout.baseline,
+        fontFamily: settings.font,
+        fontWeight: settings.fontWeight,
+        fontSize: settings.fontSize,
+        fg: settings.fg,
+        bg: settings.bg,
+        title: baseName(),
+      },
+      outline,
+    );
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    download(blob, `${baseName()}.svg`);
+    const skipped = missing ? `. ${missing} characters have no outline in this font and were left out` : '';
+    notify(`Saved SVG, ${Math.max(1, Math.round(blob.size / 1024)).toLocaleString('en-US')} KB${skipped}${frameNote()}`);
+  } catch {
+    fail('SVG export');
+  }
 }
 
 export async function saveGif(): Promise<void> {

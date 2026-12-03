@@ -1,7 +1,8 @@
 import type { TextTargetId } from '@ascii-studio/core';
 import { useState } from 'react';
-import { saveGif, saveHtml, savePng } from '../lib/export';
+import { saveGif, saveHtml } from '../lib/export';
 import { useStore } from '../store';
+import { ImageExport, type ImageChoice } from './ImageExport';
 import { TextExport } from './TextExport';
 import { Button } from './ui';
 
@@ -11,6 +12,8 @@ export function Export() {
   const busy = useStore((s) => s.progress !== null);
   const [textOpen, setTextOpen] = useState(false);
   const [textTarget, setTextTarget] = useState<TextTargetId>('plain');
+  const [imageOpen, setImageOpen] = useState(false);
+  const [imageChoice, setImageChoice] = useState<ImageChoice>({ format: 'png', size: 'screen', kind: 'text' });
 
   const still = animated ? ' of the frame on screen' : '';
 
@@ -27,14 +30,21 @@ export function Export() {
       <Button disabled={!ready} onClick={saveHtml} title={`Download a web page${still} that keeps the colours`}>
         .html
       </Button>
-      <Button variant={animated ? 'outline' : 'solid'} disabled={!ready} onClick={savePng} title={`Download an image${still}`}>
-        .png
+      <Button
+        variant={animated ? 'outline' : 'solid'}
+        disabled={!ready}
+        aria-haspopup="dialog"
+        onClick={() => setImageOpen(true)}
+        title={`Save the picture${still} as PNG, at screen or print size, or as SVG`}
+      >
+        Image
       </Button>
       {animated && (
         <Button variant="solid" disabled={!ready || busy} onClick={() => void saveGif()} title="Download every frame as an animated ASCII GIF">
           Animated .gif
         </Button>
       )}
+      {imageOpen && <ImageExport initial={imageChoice} onChange={setImageChoice} onClose={() => setImageOpen(false)} />}
       {textOpen && <TextExport initialTarget={textTarget} onTarget={setTextTarget} onClose={() => setTextOpen(false)} />}
     </div>
   );

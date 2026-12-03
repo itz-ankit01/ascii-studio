@@ -30,9 +30,14 @@ run the engine in the browser, on a drawn scene or the reader's own picture.
   your own), brightness, contrast, gamma, dithering, invert, histogram equalisation,
   colour from the image or one colour, background, font, weight, size, line height and
   letter spacing. Settings are remembered between visits.
-- **Exports**: text, `.html` (keeps the colours), `.png`, and an animated `.gif` for
+- **Exports**: text, `.html` (keeps the colours), images, and an animated `.gif` for
   animated and video sources with the original frame timing. For an animation the first
   three export the frame on screen.
+- **Images**: PNG at screen size or with the longer side at 4,000 or 8,000 px for print,
+  and SVG in two forms. Editable text keeps characters as text for design tools, each
+  pinned to its cell. Outlines turn every character into a filled shape that needs no
+  font, for print and for cutting or embroidery software; they are read from the bundled
+  fonts with opentype.js, so system fonts can only be exported as editable text.
 - **Text that survives pasting**: the Text button converts again for where the text is
   going. Discord, Slack, GitHub and terminals each show monospace text in cells of a
   different shape and on a different background, so text made for one looks stretched or
@@ -74,6 +79,7 @@ packages/core/          conversion engine: pure TypeScript, no DOM access, unit 
   src/filters.ts          tone curve, equalisation, dithering, Sobel
   src/render.ts           grid → canvas / HTML / text
   src/targets.ts          text formats for Discord, Slack, GitHub and terminals
+  src/svg.ts              grid → SVG, as editable text or outlines
   src/charsets.ts         built-in character ramps
 packages/web/           React + Vite + Tailwind app
   src/workers/ascii.worker.ts   conversion, GIF decode and GIF encode, off the main thread
@@ -82,8 +88,9 @@ packages/web/           React + Vite + Tailwind app
   src/lib/gif.ts                GIF frame compositing (gifuct-js)
   src/lib/media.ts              format detection; image, animation and video decoding
   src/lib/limits.ts             frame-count and size caps for animations
-  src/lib/export.ts             HTML, PNG and GIF export
-  src/components/               Upload, Webcam, Settings, Preview, Export, TextExport
+  src/lib/export.ts             HTML, PNG, SVG and GIF export
+  src/lib/outlines.ts           glyph outlines from the bundled fonts, for SVG
+  src/components/               Upload, Webcam, Settings, Preview, Export, TextExport, ImageExport
   src/explainer/                the /how-it-works/ page and its live figures
   e2e/                          Playwright tests
 cli/ascii_studio.py     Python command line version (Pillow)
