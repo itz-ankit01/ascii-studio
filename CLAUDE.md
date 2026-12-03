@@ -22,6 +22,13 @@ user's device. `README.md` has the features, limits and file layout.
 - Nothing the user loads is uploaded. A feature that would send their media to a server needs an
   explicit decision from the owner first.
 
+## Search and AI answer engines
+
+- Page text lives in each page's HTML, not in React, so crawlers that do not run JavaScript
+  can read it. Keep it that way: interactive parts mount into the page; they do not render it.
+- Pages are listed in `packages/web/seo.ts`; `e2e/seo.spec.ts` checks every listed page.
+- Statements on the pages are public claims about the tool. Change them when behaviour changes.
+
 ## Rules for changes
 
 - A bug fix comes with a test that fails without it.

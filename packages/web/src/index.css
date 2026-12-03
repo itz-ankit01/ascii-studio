@@ -15,10 +15,13 @@
   --color-danger: #ff7a6b;
 }
 
+/* The tool fills at least the screen; pages with text below it grow past that. */
 html,
-body,
+body {
+  min-height: 100%;
+}
 #root {
-  height: 100%;
+  min-height: 100dvh;
 }
 
 body {
@@ -145,4 +148,198 @@ body {
   font-size: 17px;
   line-height: 1.65;
   color: #d4d2cb;
+}
+
+/* Text written into the HTML of each page, below the tool: readable without JavaScript, so
+   search engines and AI answer engines that never run scripts still see it. */
+.copy {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 72px 20px 40px;
+}
+.copy .kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.copy h1 {
+  margin: 12px 0 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+.copy h2 {
+  margin: 56px 0 16px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.copy h3 {
+  margin: 28px 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.copy p,
+.copy li,
+.copy dd,
+.copy td {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  color: #d4d2cb;
+}
+.copy p {
+  margin: 0 0 18px;
+}
+.copy .lead {
+  margin-top: 20px;
+  font-size: 19px;
+}
+.copy ol,
+.copy ul {
+  margin: 0 0 18px;
+  padding-left: 1.3em;
+}
+.copy li {
+  margin: 0 0 8px;
+  padding-left: 0.2em;
+}
+.copy li::marker {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+.copy code {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: #000;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+.copy pre {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  background: #000;
+  color: var(--color-ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.copy a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.copy a:hover {
+  color: var(--color-accent-hi);
+}
+.copy .facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 20px;
+  margin: 28px 0 0;
+  padding: 18px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-panel);
+}
+.copy .facts dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  padding-top: 4px;
+}
+.copy .facts dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.copy .faq dt {
+  margin: 26px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.copy .faq dd {
+  margin: 0;
+}
+.copy table {
+  width: 100%;
+  margin: 0 0 18px;
+  border-collapse: collapse;
+}
+.copy th {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.copy td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+  font-size: 15px;
+}
+.copy .updated {
+  margin-top: 40px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+/* Links between the pages, at the foot of every page. */
+.site-nav {
+  border-top: 1px solid var(--color-line);
+  background: var(--color-panel);
+}
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 22px 20px 30px;
+  list-style: none;
+  font-size: 12px;
+}
+.site-nav a {
+  color: var(--color-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--color-accent);
+}
+
+/* The explainer: prose blocks between figures sit closer together than a page's opening. */
+main > article > .copy ~ .copy {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* A figure's place before its interactive version loads: the caption, so the page reads whole. */
+.figure-slot > figure:not([class]) {
+  margin: 40px 0;
+  padding: 22px 20px;
+  border: 1px dashed var(--color-line);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.figure-slot > figure:not([class]) b {
+  color: var(--color-accent);
 }

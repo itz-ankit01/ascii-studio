@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>Braille Art Generator: Images to Unicode Dot Art · ASCII Studio</title>
+    <meta
+      name="description"
+      content="Turn pictures into Unicode braille art, with eight dots per character for the finest text art. Copy it for Discord or save PNG and SVG. Free, runs in your browser."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "%VITE_SITE_URL%/braille-art/",
+            "url": "%VITE_SITE_URL%/braille-art/",
+            "name": "Braille art generator",
+            "dateModified": "2026-12-04",
+            "mainEntity": { "@id": "%VITE_SITE_URL%/#app" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "%VITE_SITE_URL%/#app",
+            "name": "ASCII Studio",
+            "url": "%VITE_SITE_URL%/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any modern web browser",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is braille art?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Pictures drawn with the Unicode braille patterns, U+2800 to U+28FF. Each character is a grid of two columns and four rows of dots, so it can show eight on-or-off pixels, against one brightness value per character in ordinary ASCII art." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does braille art drift out of line when I paste it?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Many fonts draw braille characters at a different width from letters and spaces, or lack them and fall back to another font. ASCII Studio uses the blank braille pattern instead of spaces to keep cells even, but the reader's font decides the rest. For an exact result, save a PNG or SVG, which draw the dots themselves." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can blind people read braille art?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. It uses braille characters as pixels, so as braille it means nothing, and screen readers announce it as a long run of dot patterns. When you post braille art, add a short text description of the picture." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root" data-preset="braille"></div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">ASCII Studio converts pictures with JavaScript in your browser. Turn JavaScript on to use it.</p>
+    </noscript>
+
+    <article class="copy">
+      <p class="kicker">Braille art</p>
+      <h1>Braille art generator</h1>
+      <p class="lead">
+        Braille art draws a picture with the dots of Unicode braille characters. Each character holds eight dots, so it
+        carries far more detail than ordinary ASCII art at the same size. Drop a picture on this page to turn it into
+        braille art, then copy the text or save it as an image. It runs in your browser, and nothing is uploaded.
+      </p>
+
+      <h2>How braille art works</h2>
+      <p>
+        Unicode has 256 braille patterns, from <code>U+2800</code> to <code>U+28FF</code>: every combination of eight
+        dots arranged in two columns of four. ASCII Studio samples the picture at two by four points per character,
+        decides for each point whether it is light enough for a dot, and picks the one pattern with exactly those dots
+        set. Where ordinary ASCII art gets one brightness value per character, braille gets eight.
+      </p>
+      <pre aria-label="Example of braille art">⠀⠀⣀⣤⣶⣶⣶⣤⣀⠀⠀
+⠀⣴⣿⣿⣿⣿⣿⣿⣿⣦⠀
+⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⠀⠻⣿⣿⣿⣿⣿⣿⣿⠟⠀
+⠀⠀⠈⠛⠿⠿⠿⠛⠁⠀⠀</pre>
+
+      <h2>Grey from dots: dithering</h2>
+      <p>
+        A dot is either there or not, so grey has to come from how many dots there are. Dither decides how they are
+        spread:
+      </p>
+      <ul>
+        <li><strong>Diffuse</strong> (Floyd–Steinberg) passes each dot's rounding error to its neighbours. It gives the smoothest tones in a still picture.</li>
+        <li><strong>Ordered</strong> uses a fixed four-by-four pattern of thresholds. It looks more regular and does not shimmer between the frames of an animation.</li>
+        <li><strong>Off</strong> sets each dot by brightness alone, which gives clean, posterised shapes for logos and line art.</li>
+      </ul>
+
+      <h2>Pasting braille art</h2>
+      <p>
+        Braille text only lines up when the reader's font draws braille characters exactly as wide as everything else.
+        Many fonts do not, and some have no braille at all and fall back to another font. ASCII Studio uses the blank
+        braille pattern <code>U+2800</code> instead of a space for empty cells, which helps, but the font on the other
+        end decides the rest. For Discord, the Text button narrows the art to fit one 2,000-character message and wraps
+        it in a code block.
+      </p>
+      <p>
+        When the exact look matters, save an image instead. PNG and SVG exports draw every dot as a circle, so they look
+        the same everywhere, and SVG scales to any size for print.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <dl class="faq">
+        <dt>What is braille art?</dt>
+        <dd>
+          Pictures drawn with the Unicode braille patterns, U+2800 to U+28FF. Each character is a grid of two columns and
+          four rows of dots, so it can show eight on-or-off pixels, against one brightness value per character in
+          ordinary ASCII art.
+        </dd>
+        <dt>Why does braille art drift out of line when I paste it?</dt>
+        <dd>
+          Many fonts draw braille characters at a different width from letters and spaces, or lack them and fall back to
+          another font. ASCII Studio uses the blank braille pattern instead of spaces to keep cells even, but the
+          reader's font decides the rest. For an exact result, save a PNG or SVG, which draw the dots themselves.
+        </dd>
+        <dt>Can blind people read braille art?</dt>
+        <dd>
+          No. It uses braille characters as pixels, so as braille it means nothing, and screen readers announce it as a
+          long run of dot patterns. When you post braille art, add a short text description of the picture.
+        </dd>
+      </dl>
+      <p class="updated">Updated December 2026</p>
+    </article>
+
+    <nav class="site-nav" aria-label="ASCII Studio pages">
+      <ul>
+        <li><a href="/">ASCII art converter</a></li>
+        <li><a href="/image-to-ascii/">Image to ASCII</a></li>
+        <li><a href="/gif-to-ascii/">GIF to ASCII</a></li>
+        <li><a href="/braille-art/" aria-current="page">Braille art generator</a></li>
+        <li><a href="/ascii-art-for-discord/">ASCII art for Discord, Slack and GitHub</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+      </ul>
+    </nav>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

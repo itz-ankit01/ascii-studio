@@ -112,6 +112,26 @@ npm run test:e2e     # browser tests against the production build
 The browser tests use Playwright's Chromium (`npx playwright install chromium` once), or
 an installed Chrome with `PW_CHANNEL=chrome npm run test:e2e`.
 
+## Search and AI answer engines
+
+Every page's text is plain HTML, so crawlers that never run JavaScript (most AI answer
+engines' crawlers among them) can read it; the tool and the explainer's figures are
+JavaScript mounted into those pages. `packages/web/seo.ts` lists the pages and adds
+canonical links, social preview tags, `robots.txt` and `sitemap.xml` at build time.
+The site address comes from `VITE_SITE_URL` in `packages/web/.env`.
+
+| Page | Aimed at |
+| ---- | -------- |
+| `/` | ASCII art converter |
+| `/image-to-ascii/` | image, photo or picture to ASCII |
+| `/gif-to-ascii/` | GIF and video to ASCII |
+| `/braille-art/` | braille art, image to braille |
+| `/ascii-art-for-discord/` | pasting ASCII art into Discord, Slack and GitHub |
+| `/how-it-works/` | how ASCII art conversion works |
+
+To add a page: write its HTML (title, description, one `<h1>`, the shared footer links),
+add it to `PAGES` in `seo.ts`, and make a 1200 × 630 preview image in `public/og/`.
+
 ## Deploy
 
 Live at https://ascii-studio.ascii-studio-web.workers.dev, served by Cloudflare as static

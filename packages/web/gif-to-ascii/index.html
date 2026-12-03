@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>GIF to ASCII: Animated ASCII Art from GIFs and Videos · ASCII Studio</title>
+    <meta
+      name="description"
+      content="Convert animated GIFs, WebP, APNG and short videos into animated ASCII art. Every frame is converted with its timing and saved as a GIF. Free, in your browser."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "%VITE_SITE_URL%/gif-to-ascii/",
+            "url": "%VITE_SITE_URL%/gif-to-ascii/",
+            "name": "GIF to ASCII: animated ASCII art from GIFs and videos",
+            "dateModified": "2026-12-04",
+            "mainEntity": { "@id": "%VITE_SITE_URL%/#app" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "%VITE_SITE_URL%/#app",
+            "name": "ASCII Studio",
+            "url": "%VITE_SITE_URL%/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any modern web browser",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does the ASCII GIF keep the original timing?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each frame keeps its own delay. GIF stores delays in hundredths of a second, so ASCII Studio carries the rounding from frame to frame and the total length stays the same." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why is my animated ASCII GIF so large?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Coloured text animates poorly in GIF's 256-colour format: a 120-frame animation at 80 columns in colour came to about 9 MB. One colour, a narrower width or fewer frames make it far smaller." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I save animated ASCII art as MP4?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Not yet. Animations are saved as animated GIF. Any single frame can be saved as text, PNG, SVG or HTML." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">ASCII Studio converts pictures with JavaScript in your browser. Turn JavaScript on to use it.</p>
+    </noscript>
+
+    <article class="copy">
+      <p class="kicker">GIF to ASCII</p>
+      <h1>GIF to ASCII: animated ASCII art from GIFs and videos</h1>
+      <p class="lead">
+        Drop an animated GIF or a short video on this page and every frame becomes ASCII art, playing with its original
+        timing. Change the look while it plays, then save the whole animation as an animated ASCII GIF. It all happens
+        in your browser, and nothing is uploaded.
+      </p>
+
+      <h2>How to turn a GIF into ASCII art</h2>
+      <ol>
+        <li>Drop the GIF or video anywhere on the page, or press Choose a file. A progress bar shows the frames being read and converted.</li>
+        <li>Pick a look or adjust the settings. The frame on screen updates at once; the rest of the animation follows when you stop adjusting.</li>
+        <li>Press Animated .gif to save every frame. Text, Image and .html save the frame on screen.</li>
+      </ol>
+
+      <h2>What it can read</h2>
+      <ul>
+        <li><strong>Animated GIF</strong> in every browser, including GIFs whose frames only redraw part of the picture.</li>
+        <li>
+          <strong>Animated WebP, APNG and AVIF</strong> with the browser's own image decoder, in Chrome, Edge and
+          Firefox. Safari does not offer that decoder yet, so it shows only the first frame.
+        </li>
+        <li><strong>Video</strong> in MP4, WebM or any format your browser plays: the first 10 seconds, at 12 frames per second.</li>
+      </ul>
+      <p>
+        Many "GIFs" saved from GIF sites are really animated WebP files with a .gif or .webp name. ASCII Studio checks
+        what the file actually contains rather than trusting its name, so these convert as animations too.
+      </p>
+
+      <h2>Limits</h2>
+      <table>
+        <thead>
+          <tr><th>What</th><th>Limit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Frames</td><td>240. Longer animations keep evenly spaced frames and add the dropped frames' time to the kept ones, so the length stays the same.</td></tr>
+          <tr><td>Video</td><td>The first 10 seconds, at 12 frames per second.</td></tr>
+          <tr><td>Exported GIF</td><td>Up to 720 pixels on the longer side.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Keeping the file small</h2>
+      <p>
+        GIF stores each frame as at most 256 colours, and coloured ASCII art uses many. ASCII Studio stores only the
+        pixels that changed since the last frame and holds near-identical colours steady between frames, but a coloured
+        animation is still large: 120 frames at 80 columns came to about 9 MB. To shrink it, switch to one colour, lower
+        the width, or trim the GIF before converting. Ordered dithering also helps, because its fixed pattern does not
+        shimmer from frame to frame the way error diffusion does.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <dl class="faq">
+        <dt>Does the ASCII GIF keep the original timing?</dt>
+        <dd>
+          Yes. Each frame keeps its own delay. GIF stores delays in hundredths of a second, so ASCII Studio carries the
+          rounding from frame to frame and the total length stays the same.
+        </dd>
+        <dt>Why is my animated ASCII GIF so large?</dt>
+        <dd>
+          Coloured text animates poorly in GIF's 256-colour format: a 120-frame animation at 80 columns in colour came to
+          about 9 MB. One colour, a narrower width or fewer frames make it far smaller.
+        </dd>
+        <dt>Can I save animated ASCII art as MP4?</dt>
+        <dd>Not yet. Animations are saved as animated GIF. Any single frame can be saved as text, PNG, SVG or HTML.</dd>
+      </dl>
+      <p class="updated">Updated December 2026</p>
+    </article>
+
+    <nav class="site-nav" aria-label="ASCII Studio pages">
+      <ul>
+        <li><a href="/">ASCII art converter</a></li>
+        <li><a href="/image-to-ascii/">Image to ASCII</a></li>
+        <li><a href="/gif-to-ascii/" aria-current="page">GIF to ASCII</a></li>
+        <li><a href="/braille-art/">Braille art generator</a></li>
+        <li><a href="/ascii-art-for-discord/">ASCII art for Discord, Slack and GitHub</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+      </ul>
+    </nav>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

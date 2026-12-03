@@ -274,7 +274,7 @@ test('remembers the chosen look after a reload', async ({ page }) => {
 });
 
 test('explains the four methods with live figures, linked from the tool', async ({ page }) => {
-  await page.getByRole('link', { name: 'How it works' }).click();
+  await page.getByRole('link', { name: 'How it works' }).first().click();
   await expect(page).toHaveURL(/\/how-it-works\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Four ways to turn a picture into text');
   await expect(page.locator('figure')).toHaveCount(5);

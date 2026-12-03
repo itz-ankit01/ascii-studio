@@ -152,12 +152,13 @@ export function App() {
       <aside className="flex min-h-0 flex-col border-line bg-panel lg:border-r">
         <header className="flex items-end justify-between px-4 pb-3.5 pt-4">
           <div>
-            <h1 className="text-[15px] font-bold leading-none tracking-[0.2em]">
+            {/* The page's own <h1> is in the static text below the app, where crawlers read it. */}
+            <a href="/" className="block text-[15px] font-bold leading-none tracking-[0.2em] text-ink">
               ASCII<span className="text-accent">/</span>STUDIO
               <span aria-hidden className="cursor ml-1 text-accent">
                 █
               </span>
-            </h1>
+            </a>
             <p className="mt-2 text-[11px] text-muted">
               Pictures, GIFs and your webcam, in characters.{' '}
               <a href="/how-it-works/" className="text-soft underline underline-offset-4 hover:text-accent">

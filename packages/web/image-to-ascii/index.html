@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>Image to ASCII Art Converter, Free and in Your Browser · ASCII Studio</title>
+    <meta
+      name="description"
+      content="Convert a photo or picture to ASCII art in your browser. Choose the width, characters and colour, then copy the text or save PNG, SVG or HTML. Free, nothing uploaded."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "%VITE_SITE_URL%/image-to-ascii/",
+            "url": "%VITE_SITE_URL%/image-to-ascii/",
+            "name": "Image to ASCII art converter",
+            "dateModified": "2026-12-04",
+            "mainEntity": { "@id": "%VITE_SITE_URL%/#app" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "%VITE_SITE_URL%/#app",
+            "name": "ASCII Studio",
+            "url": "%VITE_SITE_URL%/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any modern web browser",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How wide should ASCII art be?",
+                "acceptedAnswer": { "@type": "Answer", "text": "As wide as the place it is going allows. One Discord message holds 2,000 characters, which is about 60 columns for a typical picture. For a PNG, SVG or print, 150 to 300 columns keeps much more detail." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use my own characters?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Type them into the character field, ordered from least ink to most. Shape matching ignores the order and only needs a varied set." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does my ASCII art look stretched?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Characters are about twice as tall as they are wide, so a converter that counts one row per pixel row doubles the height. ASCII Studio measures the font it draws with and corrects for it, and converts again for the shape of the cells in Discord, Slack, GitHub or a terminal when you copy text for them." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">ASCII Studio converts pictures with JavaScript in your browser. Turn JavaScript on to use it.</p>
+    </noscript>
+
+    <article class="copy">
+      <p class="kicker">Image to ASCII</p>
+      <h1>Image to ASCII art converter</h1>
+      <p class="lead">
+        Drop a photo, drawing or screenshot on this page and it becomes ASCII art straight away, in your browser. Adjust
+        the width, characters and colours while you watch, then copy the text or save it as a PNG, SVG or web page.
+        Nothing is uploaded and there is nothing to install.
+      </p>
+
+      <h2>Turn a photo into ASCII art in three steps</h2>
+      <ol>
+        <li>Drop the picture anywhere on the page, paste it with Ctrl+V or ⌘V, or press Choose a file. JPG, PNG, WebP, AVIF, BMP and SVG all work.</li>
+        <li>Pick a look. Neon keeps the picture's colours on black, Dense mono gives fine white grain, Paper draws dark ink on cream.</li>
+        <li>Press Text to copy or download the characters, or Image to save a PNG or SVG.</li>
+      </ol>
+
+      <h2>Getting a good result</h2>
+      <h3>Choose a picture with a clear subject</h3>
+      <p>
+        ASCII art keeps shapes and contrast and loses texture. Faces, silhouettes, logos and anything against a plain
+        background come through well. Busy scenes with many small details turn into noise at narrow widths.
+      </p>
+      <h3>Set the width for where it is going</h3>
+      <p>
+        Width is the number of characters across, from 20 to 300. One Discord message holds 2,000 characters, which
+        is about 60 columns for a typical picture; the Text button narrows it for you. For a PNG, an SVG or a print, 150
+        to 300 columns keeps much more detail.
+      </p>
+      <h3>Fix a flat or murky picture with the tone controls</h3>
+      <p>
+        Raise Contrast to separate the subject from the background. Turn on Equalise histogram when the picture uses
+        only part of the range from dark to light: it spreads the picture's tones over every character in the set.
+        Gamma lifts or deepens the midtones without clipping the highlights.
+      </p>
+      <h3>Light backgrounds work too</h3>
+      <p>
+        On a dark background dense characters mean light, and on a light background they mean dark. ASCII Studio flips
+        the ramp when you pick a light background, so the picture stays positive. Invert gives the negative.
+      </p>
+
+      <h2>Which characters to use</h2>
+      <table>
+        <thead>
+          <tr><th>Set</th><th>Characters</th><th>Good for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Classic</td><td>15, <code> .,:;i1tfLCG08@</code></td><td>Balanced tone with readable letters</td></tr>
+          <tr><td>Simple</td><td>10, <code> .:-=+*#%@</code></td><td>Bold, high-contrast pictures</td></tr>
+          <tr><td>Detailed</td><td>70</td><td>Smooth gradients at large widths</td></tr>
+          <tr><td>Blocks</td><td>5, <code> ░▒▓█</code></td><td>A pixelated, solid look</td></tr>
+          <tr><td>Full ASCII</td><td>All 95 printable</td><td>Shape matching, which needs varied shapes</td></tr>
+        </tbody>
+      </table>
+      <p>Any other characters can be typed into the field below the list, ordered from least ink to most.</p>
+
+      <h2>Colour or one colour</h2>
+      <p>
+        With colour from the image, every character takes the average colour of the pixels it covers. Colour boost
+        brightens dark colours without changing their hue, which keeps dim pictures readable on black. One colour gives
+        classic terminal-style art and much smaller animated GIFs.
+      </p>
+
+      <h2>Saving your ASCII art</h2>
+      <ul>
+        <li><strong>Text</strong>: plain characters, or fitted and wrapped for Discord, Slack, GitHub or a terminal with colour.</li>
+        <li><strong>PNG</strong>: at screen size, or with the longer side at 4,000 or 8,000 pixels for printing.</li>
+        <li><strong>SVG</strong>: as editable text for design tools, or as outlines that need no font, for print, cutting and embroidery software.</li>
+        <li><strong>HTML</strong>: a web page that keeps every character's colour.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <dl class="faq">
+        <dt>How wide should ASCII art be?</dt>
+        <dd>
+          As wide as the place it is going allows. One Discord message holds 2,000 characters, which is about 60 columns
+          for a typical picture. For a PNG, SVG or print, 150 to 300 columns keeps much more detail.
+        </dd>
+        <dt>Can I use my own characters?</dt>
+        <dd>Yes. Type them into the character field, ordered from least ink to most. Shape matching ignores the order and only needs a varied set.</dd>
+        <dt>Why does my ASCII art look stretched?</dt>
+        <dd>
+          Characters are about twice as tall as they are wide, so a converter that counts one row per pixel row doubles
+          the height. ASCII Studio measures the font it draws with and corrects for it, and converts again for the shape
+          of the cells in Discord, Slack, GitHub or a terminal when you copy text for them.
+        </dd>
+      </dl>
+      <p class="updated">Updated December 2026</p>
+    </article>
+
+    <nav class="site-nav" aria-label="ASCII Studio pages">
+      <ul>
+        <li><a href="/">ASCII art converter</a></li>
+        <li><a href="/image-to-ascii/" aria-current="page">Image to ASCII</a></li>
+        <li><a href="/gif-to-ascii/">GIF to ASCII</a></li>
+        <li><a href="/braille-art/">Braille art generator</a></li>
+        <li><a href="/ascii-art-for-discord/">ASCII art for Discord, Slack and GitHub</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+      </ul>
+    </nav>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -4,12 +4,167 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Turn images, GIFs and your webcam into ASCII art, entirely in the browser." />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>ASCII Studio: Free ASCII Art Converter for Images, GIFs and Video</title>
+    <meta
+      name="description"
+      content="Turn images, animated GIFs, short videos and your webcam into ASCII art in your browser. Free, no sign-up, nothing uploaded. Export text, PNG, SVG or GIF."
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>ASCII Studio</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "%VITE_SITE_URL%/#app",
+            "name": "ASCII Studio",
+            "url": "%VITE_SITE_URL%/",
+            "description": "A free browser tool that converts images, animated GIFs, short videos and webcam frames into ASCII and Unicode braille art, on the user's device.",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any modern web browser",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "featureList": [
+              "Image, animated GIF, WebP, APNG, AVIF, short video and webcam input",
+              "Four conversion methods: brightness ramp, edge tracing, glyph shape matching and braille",
+              "Colour or single-colour output with dithering and tone controls",
+              "Text export fitted for Discord, Slack, GitHub and terminals",
+              "PNG up to 8,000 px, SVG as editable text or outlines, coloured HTML and animated GIF export",
+              "Runs entirely in the browser; nothing is uploaded"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is ASCII Studio free?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. There is no account, no watermark and no limit on how many pictures you convert." }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my images uploaded?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. Images, GIFs, videos and webcam frames are converted by code running in your browser tab. The site is a set of static files with no server-side code, so your pictures are not sent anywhere." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does ASCII art look broken when I paste it?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Outside a code block, chat apps set text in a proportional font, so columns stop lining up, and each app draws characters in boxes of a different shape. Use the Text button and choose where the text is going: ASCII Studio converts again for that app and wraps it in a code block." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can ASCII Studio make animated ASCII art?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Animated GIF, WebP, APNG and AVIF files and short videos are converted frame by frame and can be saved as an animated GIF that keeps the original timing." }
+              },
+              {
+                "@type": "Question",
+                "name": "Which conversion method should I use?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The brightness ramp for photographs and soft gradients, edge tracing for logos and line art, shape matching for detail and outlines, and braille for the most detail in the fewest characters." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">ASCII Studio converts pictures with JavaScript in your browser. Turn JavaScript on to use it.</p>
+    </noscript>
+
+    <article class="copy">
+      <p class="kicker">ASCII Studio</p>
+      <h1>Free ASCII art converter for images, GIFs, video and your webcam</h1>
+      <p class="lead">
+        ASCII Studio turns pictures into text art in your browser. Drop in an image, an animated GIF or a short video,
+        or turn on your webcam, pick a look, and save the result as text, HTML, PNG, SVG or an animated GIF. It is
+        free, needs no account, and your files never leave your device.
+      </p>
+      <dl class="facts">
+        <dt>Price</dt>
+        <dd>Free. No sign-up, no watermark.</dd>
+        <dt>Privacy</dt>
+        <dd>Conversion runs in your browser. Nothing you load is uploaded.</dd>
+        <dt>Reads</dt>
+        <dd>JPG, PNG, WebP, AVIF, BMP and SVG; animated GIF, WebP, APNG and AVIF; MP4 and WebM video (the first 10 seconds); your webcam.</dd>
+        <dt>Saves</dt>
+        <dd>Text, also fitted for Discord, Slack, GitHub or a terminal; coloured HTML; PNG up to 8,000 px; SVG as text or outlines; animated GIF.</dd>
+        <dt>Methods</dt>
+        <dd>Brightness ramp, edge tracing, glyph shape matching and braille.</dd>
+      </dl>
+
+      <h2>How to convert an image to ASCII art</h2>
+      <ol>
+        <li>Drop a picture anywhere on this page, paste one from the clipboard, or press Choose a file. To try it first, load the sample scene.</li>
+        <li>Pick a look such as Neon, Dense mono or Braille, or set the width, characters, tone and colours yourself. Width is the number of characters across: narrow art fits in a chat message, wide art keeps more detail for images and print.</li>
+        <li>
+          Take it out with Text to copy or save the characters, Image for a PNG or SVG, .html for a web page that keeps
+          the colours, or Animated .gif when the source moves.
+        </li>
+      </ol>
+
+      <h2>Four ways to choose the characters</h2>
+      <p>
+        Every method lays a grid of character cells over the picture, corrected for characters being about twice as
+        tall as they are wide, and then picks one character per cell.
+      </p>
+      <ul>
+        <li><strong>Ramp</strong> picks by brightness from a list ordered from least ink to most. It suits photographs and soft gradients, and the text looks right in any font.</li>
+        <li><strong>Edges</strong> keeps a faint ramp and draws <code>|</code>, <code>/</code>, <code>-</code> or <code>\</code> along sharp changes in brightness, for logos, outlines and line art.</li>
+        <li><strong>Shape</strong> compares each cell with the shape of every character in the font and picks the closest, so edges and fine detail follow the picture.</li>
+        <li><strong>Braille</strong> uses the 256 Unicode braille patterns, eight dots per character, for the most detail in the fewest characters.</li>
+      </ul>
+      <p>The <a href="/how-it-works/">illustrated explanation</a> shows each method working on a picture of your choice.</p>
+
+      <h2>Frequently asked questions</h2>
+      <dl class="faq">
+        <dt>Is ASCII Studio free?</dt>
+        <dd>Yes. There is no account, no watermark and no limit on how many pictures you convert.</dd>
+        <dt>Are my images uploaded?</dt>
+        <dd>
+          No. Images, GIFs, videos and webcam frames are converted by code running in your browser tab. The site is a
+          set of static files with no server-side code, so your pictures are not sent anywhere.
+        </dd>
+        <dt>Why does ASCII art look broken when I paste it?</dt>
+        <dd>
+          Outside a code block, chat apps set text in a proportional font, so columns stop lining up, and each app
+          draws characters in boxes of a different shape. Use the Text button and choose where the text is going:
+          ASCII Studio converts again for that app and wraps it in a code block. The
+          <a href="/ascii-art-for-discord/">guide to pasting into Discord, Slack and GitHub</a> has the details.
+        </dd>
+        <dt>Can ASCII Studio make animated ASCII art?</dt>
+        <dd>
+          Yes. Animated GIF, WebP, APNG and AVIF files and short videos are converted frame by frame and can be saved as
+          an animated GIF that keeps the original timing. See <a href="/gif-to-ascii/">GIF to ASCII</a>.
+        </dd>
+        <dt>Which conversion method should I use?</dt>
+        <dd>
+          The brightness ramp for photographs and soft gradients, edge tracing for logos and line art, shape matching
+          for detail and outlines, and braille for the most detail in the fewest characters.
+        </dd>
+        <dt>Does it work on phones?</dt>
+        <dd>
+          Yes, in a current mobile browser, webcam included. Safari limits how large an image a page can draw, so the
+          largest PNG sizes may fail there; a smaller size or SVG works instead.
+        </dd>
+      </dl>
+      <p class="updated">Updated December 2026</p>
+    </article>
+
+    <nav class="site-nav" aria-label="ASCII Studio pages">
+      <ul>
+        <li><a href="/" aria-current="page">ASCII art converter</a></li>
+        <li><a href="/image-to-ascii/">Image to ASCII</a></li>
+        <li><a href="/gif-to-ascii/">GIF to ASCII</a></li>
+        <li><a href="/braille-art/">Braille art generator</a></li>
+        <li><a href="/ascii-art-for-discord/">ASCII art for Discord, Slack and GitHub</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+      </ul>
+    </nav>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

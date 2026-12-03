@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>How to Paste ASCII Art into Discord, Slack and GitHub · ASCII Studio</title>
+    <meta
+      name="description"
+      content="Why ASCII art breaks when pasted into Discord, Slack or GitHub, and how to fix it: code blocks, Discord's 2,000-character limit and fitting the width. Free tool included."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "%VITE_SITE_URL%/ascii-art-for-discord/",
+            "url": "%VITE_SITE_URL%/ascii-art-for-discord/",
+            "name": "How to paste ASCII art into Discord, Slack and GitHub",
+            "dateModified": "2026-12-04",
+            "mainEntity": { "@id": "%VITE_SITE_URL%/#app" }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "%VITE_SITE_URL%/#app",
+            "name": "ASCII Studio",
+            "url": "%VITE_SITE_URL%/",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any modern web browser",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I post ASCII art in Discord?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Put it in a code block: three backticks on a line before the art and three on a line after it. Keep the whole message under 2,000 characters, or 4,000 if you have Nitro; anything longer is sent as a text file instead of a message." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does Discord turn my ASCII art into a file?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The message is over Discord's length limit: 2,000 characters, or 4,000 with Nitro. Discord sends longer messages as a text file attachment. Make the art narrower until it fits." }
+              },
+              {
+                "@type": "Question",
+                "name": "How wide can ASCII art be in one Discord message?",
+                "acceptedAnswer": { "@type": "Answer", "text": "It depends on the picture's shape, because the limit counts every character including line breaks. For a typical picture it is about 60 columns. ASCII Studio's Widest that fits button finds the exact width for your picture." }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I paste ASCII art into Slack?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Type three backticks to open a code block first, then paste the art inside it. Pasting first and formatting afterwards is less reliable." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">ASCII Studio converts pictures with JavaScript in your browser. Turn JavaScript on to use it.</p>
+    </noscript>
+
+    <article class="copy">
+      <p class="kicker">ASCII art for Discord, Slack and GitHub</p>
+      <h1>How to paste ASCII art into Discord, Slack and GitHub without it breaking</h1>
+      <p class="lead">
+        Put the art in a code block and keep it inside the app's length limit. In Discord that means three backticks
+        before and after the art and no more than 2,000 characters in the message. The tool on this page does both for
+        you: drop in a picture, press Text, choose where it is going, and paste.
+      </p>
+
+      <h2>Why ASCII art breaks when you paste it</h2>
+      <ul>
+        <li>
+          <strong>The font changes.</strong> Outside a code block, chat apps set text in a proportional font, where a space
+          is narrower than an <code>@</code>. Columns stop lining up and the picture falls apart.
+        </li>
+        <li>
+          <strong>The message is too long.</strong> Discord allows 2,000 characters per message, or 4,000 with Nitro, and
+          sends anything longer as a text file. Every character counts, including spaces and line breaks.
+        </li>
+        <li>
+          <strong>The cells are a different shape.</strong> Characters are taller than they are wide, by different amounts
+          in different apps. Art made for a terminal looks stretched in Slack or on GitHub, which space their lines
+          further apart.
+        </li>
+        <li>
+          <strong>Backticks end the block.</strong> Three backticks in the art itself close the code block early in
+          Discord.
+        </li>
+      </ul>
+
+      <h2>Discord</h2>
+      <ol>
+        <li>Drop a picture on this page and pick a look.</li>
+        <li>Press Text and choose Discord. If the art is too long for one message, it is narrowed to fit and the note says so. Widest that fits finds the largest width that still fits.</li>
+        <li>Press Copy and paste it into the message box. It arrives wrapped in a code block, with any backticks in the art replaced so they cannot end it.</li>
+      </ol>
+      <p>A message in Discord's format looks like this:</p>
+      <pre>```
+  .:-=+*#%@@%#*+=-:.
+.=#@@@@@@@@@@@@@@@@#=.
+  .:-=+*#%@@%#*+=-:.
+```</pre>
+
+      <h2>Slack</h2>
+      <p>
+        Choose Slack in the Text dialog and copy. In Slack, type three backticks to open a code block first, then paste
+        the art inside it; pasting first and formatting afterwards is less reliable. Slack allows up to 40,000 characters
+        in a message, so length is rarely the problem. Slack's code blocks have taller lines than a terminal, which is why
+        the Slack version is converted with a different cell shape.
+      </p>
+
+      <h2>GitHub</h2>
+      <p>
+        Choose GitHub and copy. The art arrives in a fenced code block marked as plain text, ready for a README, issue or
+        comment. If the art itself contains backticks, the fence is made longer than any run of them so the block cannot
+        close early. GitHub shows code in a single colour; save a PNG if you want the colours.
+      </p>
+
+      <h2>Terminal, in colour</h2>
+      <p>
+        Choose Terminal for text with 24-bit colour codes. Download the <code>.ans</code> file and print it with
+        <code>cat</code>, or press Copy command and paste the command at a shell prompt: it prints the coloured art
+        directly. Colour needs a terminal with 24-bit colour, which most current terminals have.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <dl class="faq">
+        <dt>How do I post ASCII art in Discord?</dt>
+        <dd>
+          Put it in a code block: three backticks on a line before the art and three on a line after it. Keep the whole
+          message under 2,000 characters, or 4,000 if you have Nitro; anything longer is sent as a text file instead of a
+          message.
+        </dd>
+        <dt>Why does Discord turn my ASCII art into a file?</dt>
+        <dd>
+          The message is over Discord's length limit: 2,000 characters, or 4,000 with Nitro. Discord sends longer messages
+          as a text file attachment. Make the art narrower until it fits.
+        </dd>
+        <dt>How wide can ASCII art be in one Discord message?</dt>
+        <dd>
+          It depends on the picture's shape, because the limit counts every character including line breaks. For a
+          typical picture it is about 60 columns. ASCII Studio's Widest that fits button finds the exact width for your
+          picture.
+        </dd>
+        <dt>How do I paste ASCII art into Slack?</dt>
+        <dd>Type three backticks to open a code block first, then paste the art inside it. Pasting first and formatting afterwards is less reliable.</dd>
+      </dl>
+      <p class="updated">Updated December 2026</p>
+    </article>
+
+    <nav class="site-nav" aria-label="ASCII Studio pages">
+      <ul>
+        <li><a href="/">ASCII art converter</a></li>
+        <li><a href="/image-to-ascii/">Image to ASCII</a></li>
+        <li><a href="/gif-to-ascii/">GIF to ASCII</a></li>
+        <li><a href="/braille-art/">Braille art generator</a></li>
+        <li><a href="/ascii-art-for-discord/" aria-current="page">ASCII art for Discord, Slack and GitHub</a></li>
+        <li><a href="/how-it-works/">How it works</a></li>
+      </ul>
+    </nav>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

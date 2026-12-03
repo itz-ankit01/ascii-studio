@@ -8,8 +8,14 @@ import './index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { useStore } from './store';
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!;
+// A landing page can open the tool on a particular look, whatever was used last time.
+const preset = root.dataset.preset;
+if (preset) useStore.getState().applyPreset(preset);
+
+createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>,
