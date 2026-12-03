@@ -32,20 +32,30 @@ function charOf(code: number): string {
   return (CHAR_CACHE[code] ??= String.fromCharCode(code));
 }
 
-/** Colours are quantised to 5 bits per channel: fewer style changes and longer HTML runs. */
-function colorKey(colors: Uint8ClampedArray, cell: number): number {
+/** Colours are quantised to 5 bits per channel: fewer style changes and longer runs in text output. */
+export function colorKey(colors: Uint8ClampedArray, cell: number): number {
   const p = cell * 3;
   return ((colors[p] >> 3) << 10) | ((colors[p + 1] >> 3) << 5) | (colors[p + 2] >> 3);
+}
+
+/** The 8-bit red, green and blue a colour key stands for. */
+export function keyRgb(key: number): [number, number, number] {
+  const expand = (v: number) => (v << 3) | (v >> 2);
+  return [expand(key >> 10), expand((key >> 5) & 31), expand(key & 31)];
 }
 
 function cssColor(key: number): string {
   let css = COLOR_CACHE[key];
   if (!css) {
-    const expand = (v: number) => ((v << 3) | (v >> 2)).toString(16).padStart(2, '0');
-    css = `#${expand(key >> 10)}${expand((key >> 5) & 31)}${expand(key & 31)}`;
+    css = `#${keyRgb(key).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
     COLOR_CACHE[key] = css;
   }
   return css;
+}
+
+/** A cell with no ink: a space, or the empty braille pattern. */
+export function isBlank(code: number): boolean {
+  return code === 32 || code === 0x2800;
 }
 
 export function isBraille(frame: AsciiFrame): boolean {
@@ -73,8 +83,11 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"]/g, (ch) => HTML_ESCAPES[ch]);
 }
 
-/** A standalone HTML page; in colour mode each run of same-coloured characters is one span. */
-export function frameToHtml(frame: AsciiFrame, style: HtmlStyle): string {
+/**
+ * The frame as escaped HTML for the inside of a `<pre>`: one line per row, and in colour
+ * mode one span per run of same-coloured characters.
+ */
+export function frameToHtmlBody(frame: AsciiFrame): string {
   const { cols, rows, codes, colors } = frame;
   const out: string[] = [];
   for (let r = 0; r < rows; r++) {
@@ -89,7 +102,7 @@ export function frameToHtml(frame: AsciiFrame, style: HtmlStyle): string {
       const code = codes[i];
       const ch = escapeHtml(charOf(code));
       // Blank cells show no colour, so they extend whichever run is open.
-      if (colors && code !== 32 && code !== 0x2800) {
+      if (colors && !isBlank(code)) {
         const key = colorKey(colors, i);
         if (key !== runKey) {
           flush();
@@ -101,6 +114,11 @@ export function frameToHtml(frame: AsciiFrame, style: HtmlStyle): string {
     flush();
     out.push(line);
   }
+  return out.join('\n');
+}
+
+/** A standalone HTML page that keeps the colours and type settings. */
+export function frameToHtml(frame: AsciiFrame, style: HtmlStyle): string {
 
   const css = [
     `font:${style.fontWeight} ${style.fontSize}px/${style.lineHeight} ${style.font}`,
@@ -120,7 +138,7 @@ export function frameToHtml(frame: AsciiFrame, style: HtmlStyle): string {
     `<style>html{background:${style.bg}}body{margin:0;display:flex;justify-content:center}pre{${css}}</style>`,
     '</head>',
     '<body>',
-    `<pre>${out.join('\n')}</pre>`,
+    `<pre>${frameToHtmlBody(frame)}</pre>`,
     '</body>',
     '</html>',
     '',

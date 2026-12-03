@@ -107,7 +107,7 @@ function StatusBar() {
   const notice = useStore((s) => s.notice);
   const live = useStore((s) => s.camera === 'live');
   return (
-    <footer className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line bg-panel px-3 py-1.5 text-[11px] text-muted">
+    <footer data-testid="statusbar" className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line bg-panel px-3 py-1.5 text-[11px] text-muted">
       {grid && (
         <span className="tabular-nums text-soft" data-testid="grid">
           {grid.cols} × {grid.rows} characters
@@ -118,7 +118,7 @@ function StatusBar() {
           {timing < 10 ? timing.toFixed(1) : Math.round(timing)} ms{live ? ' per frame' : ''}
         </span>
       )}
-      <span role="status" className="text-accent">
+      <span role="status" data-testid="status" className="text-accent">
         {progress ? `${progress.label} ${progress.done} / ${progress.total}` : notice}
       </span>
       <span className="ml-auto">Runs in this tab. Nothing is uploaded.</span>

@@ -1,4 +1,4 @@
-import { drawFrame, frameToHtml, frameToText, type AsciiFrame, type Settings } from '@ascii-studio/core';
+import { drawFrame, frameToHtml, type AsciiFrame, type Settings } from '@ascii-studio/core';
 import { notify, useStore } from '../store';
 import { engine } from './engine';
 import { drawOptions, layoutFor } from './glyphs';
@@ -97,22 +97,11 @@ function fail(what: string): void {
   useStore.getState().set({ error: `${what} failed. Try a smaller width or font size and export again.`, progress: null });
 }
 
-export async function copyText(): Promise<void> {
-  const frame = engine.current();
-  if (!frame) return;
-  try {
-    await navigator.clipboard.writeText(frameToText(frame));
-    notify(`Copied ${frame.cols} × ${frame.rows} characters${frameNote()}`);
-  } catch {
-    useStore.getState().set({ error: 'The browser blocked clipboard access. Download the .txt file instead.' });
-  }
-}
-
-export function saveText(): void {
-  const frame = engine.current();
-  if (!frame) return;
-  download(new Blob([frameToText(frame), '\n'], { type: 'text/plain;charset=utf-8' }), `${baseName()}.txt`);
-  notify(`Saved .txt${frameNote()}`);
+/** Save text under the source's name with the given extension. */
+export function saveTextFile(text: string, extension: string): string {
+  const filename = `${baseName()}.${extension}`;
+  download(new Blob([text, '\n'], { type: 'text/plain;charset=utf-8' }), filename);
+  return filename;
 }
 
 export function saveHtml(): void {

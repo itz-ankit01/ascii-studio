@@ -5,10 +5,12 @@ export { BAYER4, equalizeMap, quantize, sobel, toneLut, type Tone } from './filt
 export {
   drawFrame,
   frameToHtml,
+  frameToHtmlBody,
   frameToLines,
   frameToText,
   isBraille,
   type DrawOptions,
   type HtmlStyle,
 } from './render';
+export { TEXT_TARGETS, formatForTarget, shellCommand, textTarget, type TextTarget, type TextTargetId } from './targets';
 export { DEFAULT_SETTINGS } from './defaults';

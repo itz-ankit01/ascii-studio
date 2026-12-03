@@ -50,6 +50,8 @@ class Engine {
   private fullTimer = 0;
   private queued: (() => void) | null = null;
   private waiters: Array<(reply: Response) => void> = [];
+  private stills = new Map<number, (frame: AsciiFrame | null) => void>();
+  private stillId = 0;
   private lastTiming = 0;
 
   constructor() {
@@ -166,6 +168,28 @@ class Engine {
       [image.data.buffer],
     );
     return true;
+  }
+
+  /**
+   * Convert the frame on screen again with some settings changed, without disturbing the
+   * preview. Text exports use this: a destination's character cells and background differ
+   * from the preview's, so its text has to be converted for it. Resolves to null when there
+   * is nothing to convert.
+   */
+  convertStill(overrides: Partial<Settings>, cellAspect: number): Promise<AsciiFrame | null> {
+    const settings = { ...useStore.getState().settings, ...overrides };
+    const requestId = ++this.stillId;
+    return new Promise((resolve) => {
+      this.stills.set(requestId, resolve);
+      this.send({
+        type: 'still',
+        requestId,
+        index: this.cursor,
+        settings,
+        cellAspect,
+        glyphs: settings.mode === 'shape' ? glyphSetFor(settings) : undefined,
+      });
+    });
   }
 
   /** Encode already-rendered RGBA frames into a GIF. `next` yields null when there are no more. */
@@ -354,6 +378,11 @@ class Engine {
         this.version++;
         break;
       }
+
+      case 'still':
+        this.stills.get(msg.requestId)?.(msg.frame);
+        this.stills.delete(msg.requestId);
+        break;
 
       case 'gifFrameDone':
       case 'gif':

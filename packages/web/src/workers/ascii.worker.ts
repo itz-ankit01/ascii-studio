@@ -1,4 +1,4 @@
-import { convert, type AsciiFrame } from '@ascii-studio/core';
+import { convert, type AsciiFrame, type RasterImage } from '@ascii-studio/core';
 import { GIFEncoder, applyPalette, quantize, type Encoder } from 'gifenc';
 import { decodeGif } from '../lib/gif';
 import type { Request, Response, SourceFrame } from '../lib/protocol';
@@ -7,6 +7,8 @@ import type { Request, Response, SourceFrame } from '../lib/protocol';
 const scope = self as unknown as Worker;
 
 let frames: SourceFrame[] = [];
+/** The most recent webcam frame, kept so it can be converted again for a text export. */
+let lastLive: RasterImage | null = null;
 /** Id of the convert job allowed to keep running; anything else stops at its next check. */
 let activeJob = 0;
 let gif: {
@@ -72,6 +74,7 @@ scope.onmessage = (event: MessageEvent<Request>) => {
   switch (msg.type) {
     case 'setFrames':
       activeJob = 0;
+      lastLive = null;
       frames = msg.frames;
       post({
         type: 'source',
@@ -87,6 +90,7 @@ scope.onmessage = (event: MessageEvent<Request>) => {
       try {
         const decoded = decodeGif(msg.buffer);
         activeJob = 0;
+        lastLive = null;
         frames = decoded.frames;
         post({
           type: 'source',
@@ -107,9 +111,22 @@ scope.onmessage = (event: MessageEvent<Request>) => {
       break;
 
     case 'live': {
+      // Going live replaces whatever file was loaded.
+      if (frames.length) {
+        frames = [];
+        activeJob = 0;
+      }
+      lastLive = msg.image;
       const started = performance.now();
       const frame = convert(msg.image, msg.settings, { cellAspect: msg.cellAspect, glyphs: msg.glyphs });
       post({ type: 'live', frame, ms: performance.now() - started }, buffers(frame));
+      break;
+    }
+
+    case 'still': {
+      const source = frames.length ? frames[msg.index % frames.length] : lastLive;
+      const frame = source ? convert(source, msg.settings, { cellAspect: msg.cellAspect, glyphs: msg.glyphs }) : null;
+      post({ type: 'still', requestId: msg.requestId, frame }, frame ? buffers(frame) : []);
       break;
     }
 

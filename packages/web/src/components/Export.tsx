@@ -1,21 +1,28 @@
-import { copyText, saveGif, saveHtml, savePng, saveText } from '../lib/export';
+import type { TextTargetId } from '@ascii-studio/core';
+import { useState } from 'react';
+import { saveGif, saveHtml, savePng } from '../lib/export';
 import { useStore } from '../store';
+import { TextExport } from './TextExport';
 import { Button } from './ui';
 
 export function Export() {
   const ready = useStore((s) => s.grid !== null);
   const animated = useStore((s) => s.input === 'file' && (s.source?.frames ?? 0) > 1);
   const busy = useStore((s) => s.progress !== null);
+  const [textOpen, setTextOpen] = useState(false);
+  const [textTarget, setTextTarget] = useState<TextTargetId>('plain');
 
   const still = animated ? ' of the frame on screen' : '';
 
   return (
     <div className="flex items-center gap-1.5" role="group" aria-label="Export">
-      <Button disabled={!ready} onClick={() => void copyText()} title={`Copy the characters${still} to the clipboard`}>
-        Copy
-      </Button>
-      <Button disabled={!ready} onClick={saveText} title={`Download plain text${still}`}>
-        .txt
+      <Button
+        disabled={!ready}
+        aria-haspopup="dialog"
+        onClick={() => setTextOpen(true)}
+        title={`Copy or save the characters${still}, fitted for Discord, Slack, GitHub or a terminal`}
+      >
+        Text
       </Button>
       <Button disabled={!ready} onClick={saveHtml} title={`Download a web page${still} that keeps the colours`}>
         .html
@@ -28,6 +35,7 @@ export function Export() {
           Animated .gif
         </Button>
       )}
+      {textOpen && <TextExport initialTarget={textTarget} onTarget={setTextTarget} onClose={() => setTextOpen(false)} />}
     </div>
   );
 }

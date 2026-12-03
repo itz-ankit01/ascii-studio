@@ -1,4 +1,4 @@
-import { expect, test, type Download, type Page } from '@playwright/test';
+import { expect, test, type Download, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -48,7 +48,7 @@ function gifDelays(gif: Buffer): number[] {
 }
 
 const grid = (page: Page) => page.getByTestId('grid');
-const status = (page: Page) => page.locator('footer [role=status]');
+const status = (page: Page) => page.getByTestId('status');
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -59,17 +59,37 @@ test('starts empty, with exports disabled', async ({ page }) => {
   await expect(page.getByRole('button', { name: '.png', exact: true })).toBeDisabled();
 });
 
-test('converts an uploaded image and exports it as text', async ({ page }) => {
+/** Open the text dialog and choose where the text is going. */
+async function textFor(page: Page, destination: string): Promise<Locator> {
+  const dialog = page.getByRole('dialog', { name: 'Copy as text' });
+  if (!(await dialog.isVisible())) await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await dialog.getByRole('radio', { name: destination, exact: true }).click();
+  return dialog;
+}
+
+async function copied(page: Page, dialog: Locator, button = 'Copy'): Promise<string> {
+  await dialog.getByRole('button', { name: button, exact: true }).click();
+  await expect(dialog.getByTestId('text-status')).toContainText('Copied');
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+
+test('converts an uploaded image and saves it as plain text', async ({ page }) => {
   await open(page, 'ramp.png');
-  // 200 × 100 px at 80 columns; the default font's cell is about three quarters as wide as tall.
   await expect(grid(page)).toHaveText(/^80 × \d+ characters$/);
 
-  const { download, bytes } = await save(page, '.txt');
+  const dialog = await textFor(page, 'Plain text');
+  // 200 × 100 px at 80 columns in cells half as wide as tall: 80 × 20.
+  await expect(dialog.getByTestId('text-size')).toHaveText(/^80 × 20 · /);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Download .txt' }).click(),
+  ]);
   expect(download.suggestedFilename()).toBe('ramp-ascii.txt');
-  const lines = bytes.toString('utf8').trimEnd().split('\n');
-  expect(new Set(lines.map((line) => line.length))).toEqual(new Set([80]));
+  const lines = (await readFile(await download.path())).toString('utf8').trimEnd().split('\n');
+  expect(lines).toHaveLength(20);
   // A black-to-white ramp must walk the character set from its sparsest to its densest end.
   const first = lines[0];
+  expect(first).toHaveLength(80);
   expect(first[0]).toBe(' ');
   expect(first.at(-1)).toBe('@');
   const ranks = Array.from(first, (ch) => CLASSIC.indexOf(ch));
@@ -88,11 +108,40 @@ test('reconverts when a setting changes', async ({ page }) => {
   await expect(grid(page)).toHaveText(/^40 ×/);
 
   await page.getByRole('switch', { name: 'Invert' }).click();
-  await page.getByRole('button', { name: 'Copy', exact: true }).click();
-  await expect(status(page)).toHaveText(/^Copied 40 ×/);
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  // Inverted, the bright right-hand side is now the empty one.
-  expect(copied.split('\n')[0].at(-1)).toBe(' ');
+  const dialog = await textFor(page, 'Plain text');
+  await expect(dialog.getByTestId('text-size')).toHaveText(/^40 × /);
+  // Inverted, the dark left-hand side is now the dense one.
+  expect((await copied(page, dialog)).split('\n')[0][0]).toBe('@');
+});
+
+test('fits text to where it will be pasted', async ({ page }) => {
+  await page.getByRole('button', { name: 'Load the sample', exact: true }).click();
+  await expect(grid(page)).toHaveText(/^80 ×/);
+
+  // Discord: one message holds 2,000 characters, so the text is narrowed and arrives fenced.
+  const dialog = await textFor(page, 'Discord');
+  await expect(dialog.getByText(/^Narrowed to \d+ columns to fit Discord/)).toBeVisible();
+  const discord = await copied(page, dialog);
+  expect(discord.length).toBeLessThanOrEqual(2000);
+  expect(discord.startsWith('```\n')).toBe(true);
+  expect(discord.endsWith('\n```')).toBe(true);
+
+  // The narrowing was for Discord only: GitHub has no limit and gets the full width, on a light page.
+  await textFor(page, 'GitHub');
+  await expect(dialog.getByTestId('text-size')).toHaveText(/^80 × /);
+  const github = await copied(page, dialog);
+  expect(github.startsWith('```text\n')).toBe(true);
+  // The top of the sample is dark sky: sparse characters for Discord's dark page, dense ones here.
+  expect(discord.split('\n')[2].trim().length).toBeLessThan(github.split('\n')[2].trim().length);
+
+  // Terminal: colour travels as escape codes inside a command that printf can expand.
+  await textFor(page, 'Terminal');
+  const command = await copied(page, dialog, 'Copy command');
+  expect(command.startsWith("printf '%b\\n' '")).toBe(true);
+  expect(command).toContain('\\033[38;2;');
+
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test('exports a PNG and a coloured HTML page', async ({ page }) => {
@@ -144,7 +193,7 @@ test('shows the webcam live and freezes a snapshot for editing', async ({ page }
 
   await page.getByRole('button', { name: 'Turn on camera' }).click();
   await expect(grid(page)).toHaveText(/^80 × \d+ characters$/);
-  await expect(page.locator('footer')).toContainText('ms per frame');
+  await expect(page.getByTestId('statusbar')).toContainText('ms per frame');
 
   await page.getByRole('button', { name: 'Take snapshot' }).click();
   await expect(page.getByRole('radio', { name: 'File' })).toBeChecked();

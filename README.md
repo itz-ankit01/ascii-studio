@@ -27,9 +27,15 @@ or click "Load the sample".
   your own), brightness, contrast, gamma, dithering, invert, histogram equalisation,
   colour from the image or one colour, background, font, weight, size, line height and
   letter spacing. Settings are remembered between visits.
-- **Exports**: copy to clipboard, `.txt`, `.html` (keeps the colours), `.png`, and an
-  animated `.gif` for animated and video sources with the original frame timing. For an
-  animation the other four export the frame on screen.
+- **Exports**: text, `.html` (keeps the colours), `.png`, and an animated `.gif` for
+  animated and video sources with the original frame timing. For an animation the first
+  three export the frame on screen.
+- **Text that survives pasting**: the Text button converts again for where the text is
+  going. Discord, Slack, GitHub and terminals each show monospace text in cells of a
+  different shape and on a different background, so text made for one looks stretched or
+  inverted in another. Discord output is narrowed to fit its 2,000-character message
+  limit and fenced as a code block; terminal output carries 24-bit colour and can be
+  copied as a ready-to-paste `printf` command.
 
 ## How the conversion works
 
@@ -64,6 +70,7 @@ packages/core/          conversion engine: pure TypeScript, no DOM access, unit 
   src/convert.ts          pixels → character grid (+ colours)
   src/filters.ts          tone curve, equalisation, dithering, Sobel
   src/render.ts           grid → canvas / HTML / text
+  src/targets.ts          text formats for Discord, Slack, GitHub and terminals
   src/charsets.ts         built-in character ramps
 packages/web/           React + Vite + Tailwind app
   src/workers/ascii.worker.ts   conversion, GIF decode and GIF encode, off the main thread
@@ -72,7 +79,7 @@ packages/web/           React + Vite + Tailwind app
   src/lib/gif.ts                GIF frame compositing (gifuct-js)
   src/lib/media.ts              format detection; image, animation and video decoding
   src/lib/limits.ts             frame-count and size caps for animations
-  src/lib/export.ts             the five exports
+  src/lib/export.ts             HTML, PNG and GIF export
   src/components/               Upload, Webcam, Settings, Preview, Export
   e2e/                          Playwright tests
 cli/ascii_studio.py     Python command line version (Pillow)
