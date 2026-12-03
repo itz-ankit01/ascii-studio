@@ -1,0 +1,33 @@
+import { copyText, saveGif, saveHtml, savePng, saveText } from '../lib/export';
+import { useStore } from '../store';
+import { Button } from './ui';
+
+export function Export() {
+  const ready = useStore((s) => s.grid !== null);
+  const animated = useStore((s) => s.input === 'file' && (s.source?.frames ?? 0) > 1);
+  const busy = useStore((s) => s.progress !== null);
+
+  const still = animated ? ' of the frame on screen' : '';
+
+  return (
+    <div className="flex items-center gap-1.5" role="group" aria-label="Export">
+      <Button disabled={!ready} onClick={() => void copyText()} title={`Copy the characters${still} to the clipboard`}>
+        Copy
+      </Button>
+      <Button disabled={!ready} onClick={saveText} title={`Download plain text${still}`}>
+        .txt
+      </Button>
+      <Button disabled={!ready} onClick={saveHtml} title={`Download a web page${still} that keeps the colours`}>
+        .html
+      </Button>
+      <Button variant={animated ? 'outline' : 'solid'} disabled={!ready} onClick={savePng} title={`Download an image${still}`}>
+        .png
+      </Button>
+      {animated && (
+        <Button variant="solid" disabled={!ready || busy} onClick={() => void saveGif()} title="Download every frame as an animated ASCII GIF">
+          Animated .gif
+        </Button>
+      )}
+    </div>
+  );
+}

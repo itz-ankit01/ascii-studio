@@ -1,0 +1,167 @@
+import { expect, test, type Download, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const fixture = (name: string) => path.join(import.meta.dirname, 'fixtures', name);
+const CLASSIC = ' .,:;i1tfLCG08@';
+
+async function open(page: Page, file: string): Promise<void> {
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: 'Choose a file' }).first().click(),
+  ]);
+  await chooser.setFiles(fixture(file));
+}
+
+async function save(page: Page, button: string): Promise<{ download: Download; bytes: Buffer }> {
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: button, exact: true }).click(),
+  ]);
+  return { download, bytes: await readFile(await download.path()) };
+}
+
+/** Per-frame delays in ms, read by walking the GIF's block structure. */
+function gifDelays(gif: Buffer): number[] {
+  const delays: number[] = [];
+  const tableSize = (flags: number) => (flags & 0x80 ? 3 * 2 ** ((flags & 7) + 1) : 0);
+  let at = 13 + tableSize(gif[10]);
+  const skipSubBlocks = () => {
+    while (gif[at] !== 0) at += gif[at] + 1;
+    at++;
+  };
+  while (at < gif.length && gif[at] !== 0x3b) {
+    if (gif[at] === 0x21) {
+      // Extension. 0xF9 is the graphic control block that carries the frame delay.
+      if (gif[at + 1] === 0xf9) delays.push(gif.readUInt16LE(at + 4) * 10);
+      at += 2;
+      skipSubBlocks();
+    } else if (gif[at] === 0x2c) {
+      // Image: descriptor, optional local colour table, LZW code size, then the pixel data.
+      at += 10 + tableSize(gif[at + 9]) + 1;
+      skipSubBlocks();
+    } else {
+      throw new Error(`Unexpected GIF block 0x${gif[at].toString(16)} at byte ${at}`);
+    }
+  }
+  return delays;
+}
+
+const grid = (page: Page) => page.getByTestId('grid');
+const status = (page: Page) => page.locator('footer [role=status]');
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+test('starts empty, with exports disabled', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: 'Nothing to convert yet' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '.png', exact: true })).toBeDisabled();
+});
+
+test('converts an uploaded image and exports it as text', async ({ page }) => {
+  await open(page, 'ramp.png');
+  // 200 × 100 px at 80 columns; the default font's cell is about three quarters as wide as tall.
+  await expect(grid(page)).toHaveText(/^80 × \d+ characters$/);
+
+  const { download, bytes } = await save(page, '.txt');
+  expect(download.suggestedFilename()).toBe('ramp-ascii.txt');
+  const lines = bytes.toString('utf8').trimEnd().split('\n');
+  expect(new Set(lines.map((line) => line.length))).toEqual(new Set([80]));
+  // A black-to-white ramp must walk the character set from its sparsest to its densest end.
+  const first = lines[0];
+  expect(first[0]).toBe(' ');
+  expect(first.at(-1)).toBe('@');
+  const ranks = Array.from(first, (ch) => CLASSIC.indexOf(ch));
+  expect(ranks).not.toContain(-1);
+  expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+});
+
+test('reconverts when a setting changes', async ({ page }) => {
+  await open(page, 'ramp.png');
+  await expect(grid(page)).toHaveText(/^80 ×/);
+
+  await page.getByRole('button', { name: 'Terminal', exact: true }).click();
+  await expect(grid(page)).toHaveText(/^110 ×/);
+
+  await page.getByRole('slider', { name: 'Width' }).fill('40');
+  await expect(grid(page)).toHaveText(/^40 ×/);
+
+  await page.getByRole('switch', { name: 'Invert' }).click();
+  await page.getByRole('button', { name: 'Copy', exact: true }).click();
+  await expect(status(page)).toHaveText(/^Copied 40 ×/);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  // Inverted, the bright right-hand side is now the empty one.
+  expect(copied.split('\n')[0].at(-1)).toBe(' ');
+});
+
+test('exports a PNG and a coloured HTML page', async ({ page }) => {
+  await page.getByRole('button', { name: 'Load the sample', exact: true }).click();
+  await expect(grid(page)).toBeVisible();
+
+  const png = await save(page, '.png');
+  expect(png.bytes.subarray(1, 4).toString('latin1')).toBe('PNG');
+  expect(png.bytes.length).toBeGreaterThan(20_000);
+
+  const html = (await save(page, '.html')).bytes.toString('utf8');
+  expect(html).toContain('<pre>');
+  expect(html).toMatch(/<span style="color:#[0-9a-f]{6}">/);
+});
+
+test('converts every frame of a GIF and exports an animated GIF with the same timing', async ({ page }) => {
+  await open(page, 'ball.gif');
+  await expect(page.locator('aside dl')).toContainText('Frames12');
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+
+  const { download, bytes } = await save(page, 'Animated .gif');
+  expect(download.suggestedFilename()).toBe('ball-ascii.gif');
+  expect(bytes.subarray(0, 6).toString('latin1')).toBe('GIF89a');
+  await expect(status(page)).toHaveText(/^Saved GIF, 12 frames/);
+
+  expect(gifDelays(bytes)).toEqual([120, 60, 120, 60, 120, 60, 120, 60, 120, 60, 120, 60]);
+});
+
+test('reads every frame of an animated WebP, which sites often serve in place of a GIF', async ({ page }) => {
+  await open(page, 'ball.webp');
+  await expect(page.locator('aside dl')).toContainText('Frames12');
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+
+  const { bytes } = await save(page, 'Animated .gif');
+  expect(gifDelays(bytes)).toEqual([120, 60, 120, 60, 120, 60, 120, 60, 120, 60, 120, 60]);
+});
+
+test('says which frame a still export of an animation took', async ({ page }) => {
+  await open(page, 'ball.gif');
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await save(page, '.png');
+  await expect(status(page)).toHaveText(/frame \d+ of 12 only\. Use \.gif for the animation$/);
+});
+
+test('shows the webcam live and freezes a snapshot for editing', async ({ page }) => {
+  await page.getByRole('radio', { name: 'Webcam' }).click();
+  await expect(page.getByRole('heading', { name: 'The camera is off' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Turn on camera' }).click();
+  await expect(grid(page)).toHaveText(/^80 × \d+ characters$/);
+  await expect(page.locator('footer')).toContainText('ms per frame');
+
+  await page.getByRole('button', { name: 'Take snapshot' }).click();
+  await expect(page.getByRole('radio', { name: 'File' })).toBeChecked();
+  await expect(page.locator('aside dl')).toContainText(/selfie-.*\.png/);
+  await expect(grid(page)).toBeVisible();
+});
+
+test('explains why a file that is not a picture was rejected', async ({ page }) => {
+  await open(page, 'notes.txt');
+  await expect(page.getByRole('alert')).toContainText('notes.txt is not an image, GIF or video.');
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('remembers the chosen look after a reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Braille', exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Braille', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: 'Braille' })).toBeChecked();
+});

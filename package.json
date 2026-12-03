@@ -1,0 +1,21 @@
+{
+  "name": "ascii-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @ascii-studio/web --",
+    "build": "npm run build -w @ascii-studio/web",
+    "preview": "npm run preview -w @ascii-studio/web --",
+    "test": "npm run test -w @ascii-studio/core",
+    "test:e2e": "npm run test:e2e -w @ascii-studio/web --",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
